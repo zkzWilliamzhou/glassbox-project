@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassbox architecture review</title>
+<style>
+  :root { --ink:#15202b; --muted:#5c6b7a; --line:#d8e0e8; --bg:#f6f8fa;
+          --card:#ffffff; --strong:#0b6b4f; --worth:#9a6700; --spec:#6b5b95;
+          --bad:#b42318; --code:#0f2438; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:40px 24px 72px; }
+  h1 { font-size:32px; margin:0 0 6px; letter-spacing:-0.02em; }
+  h2 { font-size:22px; margin:36px 0 12px; }
+  h3 { font-size:18px; margin:0 0 8px; }
+  p { margin:8px 0; }
+  .lede { color:var(--muted); max-width:760px; }
+  .meta { color:var(--muted); font-size:14px; margin-top:4px; }
+  .vocab { background:#eef3f7; border-left:4px solid #6b8fb3; padding:12px 16px;
+           margin:20px 0; border-radius:0 8px 8px 0; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+         background:#eef2f6; padding:1px 5px; border-radius:4px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+          padding:22px; margin:18px 0; box-shadow:0 1px 2px rgba(16,32,48,.04); }
+  .head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .badge { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+           padding:4px 10px; border-radius:999px; color:#fff; }
+  .strong { background:var(--strong); }
+  .worth { background:var(--worth); }
+  .spec { background:var(--spec); }
+  .files { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .panel { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfd; }
+  .panel h4 { margin:0 0 8px; font-size:13px; text-transform:uppercase;
+              letter-spacing:.05em; color:var(--muted); }
+  svg { width:100%; height:auto; display:block; }
+  ul { margin:8px 0; padding-left:20px; }
+  li { margin:4px 0; }
+  .warn { border:1px solid #f0c2bd; background:#fff5f4; color:#7a271a;
+          padding:10px 14px; border-radius:8px; margin:12px 0; }
+  .top { border:2px solid var(--strong); }
+  .foot { color:var(--muted); font-size:13px; margin-top:36px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Glassbox architecture review</h1>
+  <p class="lede">A deepening pass over a fresh codebase. The aim is testability and
+  AI-navigability, measured at the public seam. No behavior changes in this pass.</p>
+  <p class="meta">Date: 2026-11-12. Method: improve-codebase-architecture.
+  Scope: hot spots from the first ten review rounds, chiefly <code>cli.py</code>,
+  <code>manifest.py</code>, <code>bootstrap.py</code>, and <code>events.py</code>.
+  No commit history exists yet, so the manager named the direction.</p>
+
+  <div class="vocab">
+    <strong>Vocabulary.</strong> I use <em>module</em>, <em>interface</em>,
+    <em>depth</em>, <em>seam</em>, <em>adapter</em>, <em>leverage</em>, and
+    <em>locality</em> as defined in <code>GLOSSARY.md</code>. The
+    <strong>deletion test</strong>: would deleting this module concentrate
+    complexity, or just move it? A "yes, concentrates" is the signal to deepen.
+  </div>
+
+  <h2>Candidate 1: artifact path rules in <code>cli.py</code></h2>
+  <div class="card top">
+    <div class="head">
+      <span class="badge strong">Strong</span>
+      <h3>Deepen three shallow path helpers into one <code>Paths</code> module</h3>
+    </div>
+    <p class="files">Files: <code>glassbox/cli.py</code>, new <code>glassbox/paths.py</code></p>
+    <p><strong>Problem.</strong> <code>_manifest_path</code>, <code>_base_path</code>,
+    and <code>_policy_path</code> are shallow modules. Each interface is one
+    function returning one f-string. The implementation hides almost nothing.
+    Six command handlers repeat the default-directory rule by calling them, so
+    the rule has low <strong>locality</strong>. A change to the default directory
+    needs six edits to review.</p>
+    <p><strong>Deletion test.</strong> Delete the three helpers and inline their
+    bodies into six handlers: complexity moves, it does not concentrate. Delete
+    them and put every artifact path behind one <code>Paths.from_args</code>
+    interface: complexity concentrates in one module. That is the deepening.</p>
+    <p><strong>Solution.</strong> Introduce <code>paths.py</code> with a frozen
+    <code>Paths</code> module. Its interface accepts one argparse namespace and
+    returns all three artifact paths. Behind the seam it owns the default
+    directory, the three artifact names, and override precedence. The CLI keeps
+    one call per handler. The <code>manifest</code> and <code>policy</code>
+    writers keep their private 0600/0700 rules; <code>Paths</code> does not
+    duplicate that <strong>adapter</strong> work.</p>
+    <p><strong>Benefits.</strong> One decision controls six commands
+    (<strong>leverage</strong>). Path knowledge sits next to path knowledge
+    (<strong>locality</strong>). Tests live at the CLI seam and do not reach
+    inside, so every test survives unchanged. The interface is the test
+    surface.</p>
+    <div class="grid">
+      <div class="panel">
+        <h4>Before: shallow, scattered</h4>
+        <svg viewBox="0 0 420 240" role="img" aria-label="Before diagram">
+          <rect x="10" y="10" width="400" height="220" rx="10" fill="#fff" stroke="#d8e0e8"/>
+          <text x="24" y="34" font-size="13" fill="#5c6b7a">cli.py</text>
+          <rect x="24" y="46" width="112" height="30" rx="6" fill="#eef2f6" stroke="#c9d4de"/>
+          <text x="34" y="66" font-size="11">_manifest_path()</text>
+          <rect x="150" y="46" width="100" height="30" rx="6" fill="#eef2f6" stroke="#c9d4de"/>
+          <text x="160" y="66" font-size="11">_base_path()</text>
+          <rect x="264" y="46" width="112" height="30" rx="6" fill="#eef2f6" stroke="#c9d4de"/>
+          <text x="274" y="66" font-size="11">_policy_path()</text>
+          <g stroke="#9fb0bf" stroke-dasharray="4 3" fill="none">
+            <path d="M80 76 L80 120"/><path d="M200 76 L200 120"/><path d="M320 76 L320 120"/>
+            <path d="M80 120 L40 150"/><path d="M80 120 L120 150"/>
+            <path d="M200 120 L160 150"/><path d="M200 120 L240 150"/>
+            <path d="M320 120 L280 150"/><path d="M320 120 L360 150"/>
+          </g>
+          <g font-size="11" fill="#15202b">
+            <text x="20" y="168">run</text><text x="100" y="168">blame</text>
+            <text x="140" y="168">diff</text><text x="220" y="168">check</text>
+            <text x="260" y="168">approve</text><text x="340" y="168">show</text>
+          </g>
+          <rect x="24" y="186" width="352" height="30" rx="6" fill="#fff5f4" stroke="#f0c2bd"/>
+          <text x="36" y="206" font-size="11" fill="#7a271a">".glassbox/&lt;name&gt;.json" repeated in 3 helpers and 6 handlers</text>
+        </svg>
+      </div>
+      <div class="panel">
+        <h4>After: one deep module</h4>
+        <svg viewBox="0 0 420 240" role="img" aria-label="After diagram">
+          <rect x="10" y="10" width="400" height="220" rx="10" fill="#fff" stroke="#d8e0e8"/>
+          <text x="24" y="34" font-size="13" fill="#5c6b7a">cli.py</text>
+          <g font-size="11" fill="#15202b">
+            <text x="24" y="70">run</text><text x="94" y="70">blame</text>
+            <text x="164" y="70">diff</text><text x="234" y="70">check</text>
+            <text x="294" y="70">approve</text><text x="366" y="70">show</text>
+          </g>
+          <g stroke="#0b6b4f" fill="none">
+            <path d="M48 78 L210 118"/><path d="M118 78 L210 118"/>
+            <path d="M188 78 L210 118"/><path d="M258 78 L210 118"/>
+            <path d="M328 78 L210 118"/><path d="M390 78 L210 118"/>
+          </g>
+          <rect x="90" y="118" width="240" height="60" rx="10" fill="#e7f4ee" stroke="#0b6b4f" stroke-width="2"/>
+          <text x="104" y="142" font-size="13" fill="#0b6b4f" font-weight="700">paths.py : Paths</text>
+          <text x="104" y="162" font-size="11" fill="#15202b">from_args(args) -&gt; manifest, base, policy</text>
+          <rect x="90" y="190" width="240" height="28" rx="6" fill="#eef2f6" stroke="#c9d4de"/>
+          <text x="102" y="209" font-size="11">default dir + names + override precedence</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <h2>Candidate 2: <code>events.normalize</code></h2>
+  <div class="card">
+    <div class="head"><span class="badge worth">Worth exploring</span>
+      <h3>Leave the event table where it is</h3></div>
+    <p class="files">Files: <code>glassbox/events.py</code></p>
+    <p><strong>Problem considered.</strong> One function maps more than twenty
+    CPython audit event shapes to capability kinds. It looks wide.</p>
+    <p><strong>Deletion test.</strong> Delete it and the event knowledge spreads
+    into the CLI and the manifest builder. The module is already deep: one
+    interface hides a large, versioned event table. Splitting it into one file
+    per event would create shallow modules with interfaces as large as their
+    bodies. No deepening available here.</p>
+    <p><strong>Decision.</strong> Reject. Keep the <strong>adapter</strong> as one
+    module. The <code>tests/test_events.py</code> seam covers it.</p>
+  </div>
+
+  <h2>Candidate 3: split <code>manifest.build</code></h2>
+  <div class="card">
+    <div class="head"><span class="badge spec">Speculative</span>
+      <h3>Do not carve coverage, integrity, and normalization into three modules</h3></div>
+    <p class="files">Files: <code>glassbox/manifest.py</code></p>
+    <p><strong>Problem considered.</strong> <code>build</code> reads raw records,
+    normalizes, resolves provenance, computes coverage, and signs the artifact.</p>
+    <p><strong>Deletion test.</strong> Deleting it and placing each step in its own
+    module moves shared state across three <strong>seams</strong>. The fail-closed
+    coverage rules in ADR-0002 depend on seeing boot, probe, shutdown, and event
+    counts in one place. Three shallow modules would leak that state.</p>
+    <div class="warn">ADR conflict: this candidate contradicts ADR-0002 and
+    ADR-0003. The friction is not real enough to reopen them. Marked so a future
+    explorer does not re-suggest it.</div>
+    <p><strong>Decision.</strong> Reject. <code>manifest.py</code> is the deep
+    module behind the artifact seam.</p>
+  </div>
+
+  <h2>Candidate 4: a <code>Workspace</code> adapter in <code>runner.py</code></h2>
+  <div class="card">
+    <div class="head"><span class="badge worth">Worth exploring</span>
+      <h3>Defer until the parent/child seam changes</h3></div>
+    <p class="files">Files: <code>glassbox/runner.py</code></p>
+    <p><strong>Problem considered.</strong> <code>run</code> creates a private
+    temporary directory, writes two files, spawns a child, reads a stream, and
+    deletes the directory.</p>
+    <p><strong>Deletion test.</strong> A <code>Workspace</code> module would
+    concentrate path and permission rules. But those rules already sit behind
+    the event-file <strong>seam</strong> described in ADR-0003. Extracting it now
+    would change how <code>$WORKSPACE</code> paths redact, which would change the
+    manifest bytes. Behavior preservation is a hard gate for this pass.</p>
+    <p><strong>Decision.</strong> Defer. No code change.</p>
+  </div>
+
+  <h2>Top recommendation</h2>
+  <div class="card top">
+    <p>Take Candidate 1 first. It is the only change that concentrates complexity
+    without touching a fail-closed rule, a redaction rule, or the parent/child
+    seam. Every other candidate either fails the deletion test or changes an
+    observable artifact.</p>
+    <p><strong>Grilling loop (self-administered; the user delegated the decision).</strong></p>
+    <ul>
+      <li><strong>Constraint:</strong> no observable behavior change. Verified by
+      byte-identical golden manifests and an unchanged test count.</li>
+      <li><strong>Dependencies:</strong> <code>cli.py</code> only. <code>runner</code>,
+      <code>manifest</code>, <code>bootstrap</code>, and <code>policy</code> do not
+      import <code>Paths</code>.</li>
+      <li><strong>Shape behind the seam:</strong> one frozen dataclass, one class
+      method, three string fields. No I/O, no validation that could reject an
+      existing input.</li>
+      <li><strong>What tests survive:</strong> all 88. None asserts a private helper.
+      The new module is exercised through <code>run</code>, <code>approve</code>,
+      <code>check</code>, <code>blame</code>, <code>diff</code>, and
+      <code>show</code>.</li>
+      <li><strong>Glossary impact:</strong> no new term. "Seam", "module", and
+      "depth" already exist. No ADR needed for a rejected candidate from
+      Candidate 3: the warning in its card records the reason.</li>
+    </ul>
+  </div>
+
+  <p class="foot">Report written to <code>/tmp/architecture-review-&lt;timestamp&gt;.html</code>
+  and copied into the repository for review. Diagrams are inline SVG so the file
+  works offline. Behavior evidence: <code>docs/refactor/golden_before.json</code>
+  and <code>docs/refactor/golden_after.json</code>.</p>
+</main>
+</body>
+</html>

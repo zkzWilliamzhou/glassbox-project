@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: analytics-core
+Version: 3.0.1
+Summary: Fake analytics SDK used by the Glassbox offline demo

@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Glassbox build and review workflow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/workflow.html",
+    "viewBox": [
+      1200,
+      620
+    ]
+  },
+  "lanes": [
+    {
+      "id": "shape",
+      "label": "Shape"
+    },
+    {
+      "id": "build",
+      "label": "Build + review"
+    },
+    {
+      "id": "ship",
+      "label": "Harden + ship"
+    }
+  ],
+  "mainPath": [
+    "prior_art",
+    "design",
+    "workflow",
+    "core",
+    "product",
+    "rounds",
+    "refactor",
+    "golden",
+    "release"
+  ],
+  "nodes": [
+    {
+      "id": "prior_art",
+      "lane": "shape",
+      "col": 0,
+      "type": "external",
+      "label": "Prior-art",
+      "sublabel": "two audits, one re-task",
+      "width": 150
+    },
+    {
+      "id": "design",
+      "lane": "shape",
+      "col": 1,
+      "type": "security",
+      "label": "Design",
+      "sublabel": "spec + ADRs",
+      "width": 150
+    },
+    {
+      "id": "workflow",
+      "lane": "shape",
+      "col": 2,
+      "type": "backend",
+      "label": "Workflow",
+      "sublabel": "10 agents",
+      "width": 150
+    },
+    {
+      "id": "core",
+      "lane": "build",
+      "col": 2,
+      "type": "backend",
+      "label": "Core",
+      "sublabel": "hook + frames",
+      "width": 150
+    },
+    {
+      "id": "product",
+      "lane": "build",
+      "col": 3,
+      "type": "backend",
+      "label": "Product",
+      "sublabel": "manifest + CLI",
+      "width": 150
+    },
+    {
+      "id": "rounds",
+      "lane": "build",
+      "col": 4,
+      "type": "security",
+      "label": "Review rounds",
+      "sublabel": "find, fix, re-run",
+      "tag": "blocking",
+      "width": 150
+    },
+    {
+      "id": "refactor",
+      "lane": "ship",
+      "col": 3,
+      "type": "backend",
+      "label": "Refactor",
+      "sublabel": "deletion test",
+      "width": 150
+    },
+    {
+      "id": "golden",
+      "lane": "ship",
+      "col": 4,
+      "type": "database",
+      "label": "Golden compare",
+      "sublabel": "bytes frozen",
+      "tag": "evidence",
+      "width": 150
+    },
+    {
+      "id": "release",
+      "lane": "ship",
+      "col": 5,
+      "type": "cloud",
+      "label": "Final gate",
+      "sublabel": "88 tests",
+      "width": 150
+    },
+    {
+      "id": "reject",
+      "lane": "build",
+      "col": 5,
+      "type": "security",
+      "label": "Reject + redo",
+      "sublabel": "sharper brief",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "prior_art",
+      "to": "design",
+      "label": "findings",
+      "variant": "emphasis"
+    },
+    {
+      "from": "design",
+      "to": "workflow",
+      "label": "approved spec"
+    },
+    {
+      "from": "workflow",
+      "to": "core",
+      "label": "charters"
+    },
+    {
+      "from": "core",
+      "to": "product",
+      "label": "events"
+    },
+    {
+      "from": "product",
+      "to": "rounds",
+      "label": "candidate",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rounds",
+      "to": "refactor",
+      "label": "clean",
+      "variant": "emphasis"
+    },
+    {
+      "from": "refactor",
+      "to": "golden",
+      "label": "candidate bytes"
+    },
+    {
+      "from": "golden",
+      "to": "release",
+      "label": "identical",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rounds",
+      "to": "reject",
+      "label": "shallow or faked",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "reject",
+      "to": "product",
+      "label": "revise",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ],
+  "cards": []
+}

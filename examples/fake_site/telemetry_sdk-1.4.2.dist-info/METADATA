@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: telemetry-sdk
+Version: 1.4.2
+Summary: Fake telemetry SDK used by the Glassbox offline demo

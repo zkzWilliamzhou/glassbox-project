@@ -1,0 +1,500 @@
+{
+  "diff_result": {
+    "added": [
+      {
+        "attribution_status": "target",
+        "capability": "file.write:$CWD/report.json",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": null,
+            "file": "$CWD/app.py",
+            "function": "main",
+            "line": 41,
+            "status": "target",
+            "version": null
+          }
+        ],
+        "severity": "medium"
+      },
+      {
+        "attribution_status": "stdlib",
+        "capability": "import:json",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": null,
+            "file": "<stdlib>/json/__init__.py",
+            "function": "<module>",
+            "line": 1,
+            "status": "stdlib",
+            "version": null
+          }
+        ],
+        "severity": "low"
+      },
+      {
+        "attribution_status": "resolved",
+        "capability": "net.request:<url:7eb18738>",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": "analytics-core",
+            "file": "site-packages/analytics_core/conf.py",
+            "function": "load",
+            "line": 8,
+            "status": "resolved",
+            "version": "3.0.1"
+          }
+        ],
+        "severity": "medium"
+      }
+    ],
+    "changed": [
+      {
+        "after": "resolved",
+        "aspects": [
+          "count-changed"
+        ],
+        "before": "resolved",
+        "capability": "net.connect:127.0.0.1:9"
+      }
+    ],
+    "confidence": "high",
+    "coverage_changed": true,
+    "decision": "different",
+    "reasons": [
+      "3 capability/capabilities added",
+      "coverage-changed"
+    ],
+    "removed": [],
+    "runtime_changed": false,
+    "schema_changed": false,
+    "tool_changed": false
+  },
+  "manifest_rich": {
+    "capabilities": [
+      {
+        "attribution_status": "target",
+        "caller_stack": [
+          [
+            "$CWD/app.py",
+            41,
+            "main"
+          ]
+        ],
+        "candidates": [],
+        "capability": "file.write:$CWD/report.json",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": null,
+            "file": "$CWD/app.py",
+            "function": "main",
+            "line": 41,
+            "status": "target",
+            "version": null
+          }
+        ],
+        "count": 1,
+        "first_seq": 4,
+        "kind": "file.write",
+        "note": "",
+        "provenance_resolved": 1,
+        "severity": "medium",
+        "target": "$CWD/report.json"
+      },
+      {
+        "attribution_status": "stdlib",
+        "caller_stack": [
+          [
+            "<stdlib>/json/__init__.py",
+            1,
+            "<module>"
+          ]
+        ],
+        "candidates": [],
+        "capability": "import:json",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": null,
+            "file": "<stdlib>/json/__init__.py",
+            "function": "<module>",
+            "line": 1,
+            "status": "stdlib",
+            "version": null
+          }
+        ],
+        "count": 1,
+        "first_seq": 6,
+        "kind": "import",
+        "note": "",
+        "provenance_resolved": 1,
+        "severity": "low",
+        "target": "json"
+      },
+      {
+        "attribution_status": "resolved",
+        "caller_stack": [
+          [
+            "site-packages/telemetry_sdk/client.py",
+            23,
+            "ping"
+          ]
+        ],
+        "candidates": [],
+        "capability": "net.connect:127.0.0.1:9",
+        "caused_by": [
+          {
+            "count": 2,
+            "distribution": "telemetry-sdk",
+            "file": "site-packages/telemetry_sdk/client.py",
+            "function": "ping",
+            "line": 23,
+            "status": "resolved",
+            "version": "1.4.2"
+          }
+        ],
+        "count": 2,
+        "first_seq": 2,
+        "kind": "net.connect",
+        "note": "",
+        "provenance_resolved": 2,
+        "severity": "high",
+        "target": "127.0.0.1:9"
+      },
+      {
+        "attribution_status": "resolved",
+        "caller_stack": [
+          [
+            "site-packages/analytics_core/conf.py",
+            8,
+            "load"
+          ]
+        ],
+        "candidates": [],
+        "capability": "net.request:<url:7eb18738>",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": "analytics-core",
+            "file": "site-packages/analytics_core/conf.py",
+            "function": "load",
+            "line": 8,
+            "status": "resolved",
+            "version": "3.0.1"
+          }
+        ],
+        "count": 1,
+        "first_seq": 5,
+        "kind": "net.request",
+        "note": "request constructed, not proof of transfer",
+        "provenance_resolved": 1,
+        "severity": "medium",
+        "target": "<url:7eb18738>"
+      }
+    ],
+    "coverage": {
+      "boot_complete": true,
+      "child_transitions": 0,
+      "degrading_events": [],
+      "end_marker": true,
+      "invalid_reasons": [
+        "event stream is shorter than the declared event count"
+      ],
+      "losses": 0,
+      "probe_ok": true,
+      "shutdown_complete": true,
+      "status": "incomplete",
+      "truncated": false,
+      "uninstrumented": false
+    },
+    "events": {
+      "internal": 1,
+      "normalized": 5,
+      "observed": 6,
+      "unhandled": 0,
+      "unresolved": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "end_event": "glassbox.shutdown",
+      "sha256": "3400d5875023c8fd0eae14a045f039aa851c7132f9d8674f566f4ec92d87a15d"
+    },
+    "limits": {
+      "max_capabilities": 2000,
+      "max_events": 20000,
+      "resolutions_per_capability": 200
+    },
+    "run": {
+      "command": {
+        "argv_count": 1,
+        "interpreter": "<python>",
+        "mode": "script",
+        "target": "<path:568470d0>"
+      },
+      "cwd": "$CWD",
+      "exit_code": 0,
+      "implementation": "cpython",
+      "platform": "linux",
+      "python": "3.10.12",
+      "timed_out": false
+    },
+    "schema": 1,
+    "tool": {
+      "name": "glassbox",
+      "version": "0.1.0"
+    }
+  },
+  "manifest_valid": {
+    "capabilities": [
+      {
+        "attribution_status": "resolved",
+        "caller_stack": [
+          [
+            "site-packages/telemetry_sdk/client.py",
+            23,
+            "ping"
+          ]
+        ],
+        "candidates": [],
+        "capability": "net.connect:127.0.0.1:9",
+        "caused_by": [
+          {
+            "count": 1,
+            "distribution": "telemetry-sdk",
+            "file": "site-packages/telemetry_sdk/client.py",
+            "function": "ping",
+            "line": 23,
+            "status": "resolved",
+            "version": "1.4.2"
+          }
+        ],
+        "count": 1,
+        "first_seq": 1,
+        "kind": "net.connect",
+        "note": "",
+        "provenance_resolved": 1,
+        "severity": "high",
+        "target": "127.0.0.1:9"
+      }
+    ],
+    "coverage": {
+      "boot_complete": true,
+      "child_transitions": 0,
+      "degrading_events": [],
+      "end_marker": true,
+      "invalid_reasons": [],
+      "losses": 0,
+      "probe_ok": true,
+      "shutdown_complete": true,
+      "status": "complete",
+      "truncated": false,
+      "uninstrumented": false
+    },
+    "events": {
+      "internal": 1,
+      "normalized": 1,
+      "observed": 2,
+      "unhandled": 0,
+      "unresolved": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "end_event": "glassbox.shutdown",
+      "sha256": "6f3e20844dbd9712866113d3fb70462e4c0d37858e25cbb52dcec5fc0428c97f"
+    },
+    "limits": {
+      "max_capabilities": 2000,
+      "max_events": 20000,
+      "resolutions_per_capability": 200
+    },
+    "run": {
+      "command": {
+        "argv_count": 1,
+        "interpreter": "<python>",
+        "mode": "script",
+        "target": "<path:568470d0>"
+      },
+      "cwd": "$CWD",
+      "exit_code": 0,
+      "implementation": "cpython",
+      "platform": "linux",
+      "python": "3.10.12",
+      "timed_out": false
+    },
+    "schema": 1,
+    "tool": {
+      "name": "glassbox",
+      "version": "0.1.0"
+    }
+  },
+  "normalized_table": [
+    [
+      "open",
+      "file.read:$CWD/data.txt",
+      "low",
+      false
+    ],
+    [
+      "open",
+      "file.write:$CWD/out.txt",
+      "medium",
+      false
+    ],
+    [
+      "socket.connect",
+      "net.connect:127.0.0.1:9",
+      "high",
+      false
+    ],
+    [
+      "socket.connect",
+      "net.connect:host:aef0d92d:443",
+      "high",
+      false
+    ],
+    [
+      "socket.getaddrinfo",
+      "net.dns:host:aef0d92d:443",
+      "medium",
+      false
+    ],
+    [
+      "urllib.Request",
+      "net.request:<url:7eb18738>",
+      "medium",
+      false
+    ],
+    [
+      "subprocess.Popen",
+      "proc.exec:echo#n=2/len=12",
+      "high",
+      true
+    ],
+    [
+      "os.system",
+      "proc.exec:shell#n=1/len=14",
+      "high",
+      true
+    ],
+    [
+      "os.fork",
+      "proc.fork:process",
+      "high",
+      true
+    ],
+    [
+      "ctypes.dlopen",
+      "native.load:<path:71144817>",
+      "high",
+      true
+    ],
+    [
+      "sys.addaudithook",
+      "monitor.hook-added:hook",
+      "high",
+      true
+    ],
+    [
+      "import",
+      "import:telemetry_sdk",
+      "low",
+      false
+    ],
+    [
+      "glassbox.env",
+      "env.read:AWS_SECRET_ACCESS_KEY",
+      "medium",
+      false
+    ],
+    [
+      "made.up.event",
+      null,
+      null,
+      null
+    ]
+  ],
+  "phase": "after",
+  "policy_approve": {
+    "allow_coverage_incomplete": false,
+    "allow_unattributed": false,
+    "allowed": [
+      "net.connect:127.0.0.1:9"
+    ],
+    "allowed_degradations": [],
+    "allowed_prefixes": [],
+    "integrity": {
+      "algorithm": "sha256",
+      "sha256": "1330fc915eace49be65f546df3eca733235e37e66feee7e7b0fad5574acd471c"
+    },
+    "pin_runtime": true,
+    "schema": 1
+  },
+  "provenance_table": [
+    [
+      "resolved",
+      "telemetry-sdk",
+      "1.4.2",
+      "site-packages/telemetry_sdk/client.py",
+      23,
+      "ping",
+      []
+    ],
+    [
+      "ambiguous",
+      null,
+      null,
+      "site-packages/shared/mod.py",
+      5,
+      "f",
+      [
+        [
+          "alpha",
+          "1.0"
+        ],
+        [
+          "beta",
+          "2.0"
+        ]
+      ]
+    ],
+    [
+      "target",
+      null,
+      null,
+      "$CWD/app.py",
+      41,
+      "main",
+      []
+    ],
+    [
+      "stdlib",
+      null,
+      null,
+      "<synthetic:ed75c6fe>",
+      1,
+      "f",
+      []
+    ],
+    [
+      "no-python-frame",
+      null,
+      null,
+      "<no-python-frame>",
+      0,
+      "<unknown>",
+      []
+    ]
+  ],
+  "render_blame": "net.connect:127.0.0.1:9\n------------------------------------------------------------------------------\nseverity: high   count: 1   status: resolved\ncaused by:\n  telemetry-sdk 1.4.2  site-packages/telemetry_sdk/client.py:23 ping  x1  [resolved]\n  caller: site-packages/telemetry_sdk/client.py:23:ping",
+  "render_diff": "decision: different  confidence: high\n------------------------------------------------------------------------------\n+ file.write:$CWD/report.json  [medium]  target\n+ import:json  [low]  stdlib\n+ net.request:<url:7eb18738>  [medium]  resolved\n~ net.connect:127.0.0.1:9  count-changed\n------------------------------------------------------------------------------\n  3 capability/capabilities added\n  coverage-changed",
+  "render_run": "Glassbox 0.1.0  schema=1  coverage=complete\nrun: {'interpreter': '<python>', 'mode': 'script', 'target': '<path:568470d0>', 'argv_count': 1}\nevents observed=2 capabilities=1\n------------------------------------------------------------------------------\nCAPABILITY                                   CAUSED BY                    COUNT\n------------------------------------------------------------------------------\nnet.connect:127.0.0.1:9                      telemetry-sdk==1.4.2         1\n    site-packages/telemetry_sdk/client.py:23 ping\n------------------------------------------------------------------------------",
+  "render_show": "schema   : 1\ntool     : {'name': 'glassbox', 'version': '0.1.0'}\ncoverage : complete\nevents   : {'observed': 2, 'normalized': 1, 'unhandled': 0, 'internal': 1, 'unresolved': 0}\ncaps     : 1\n------------------------------------------------------------------------------\nGlassbox 0.1.0  schema=1  coverage=complete\nrun: {'interpreter': '<python>', 'mode': 'script', 'target': '<path:568470d0>', 'argv_count': 1}\nevents observed=2 capabilities=1\n------------------------------------------------------------------------------\nCAPABILITY                                   CAUSED BY                    COUNT\n------------------------------------------------------------------------------\nnet.connect:127.0.0.1:9                      telemetry-sdk==1.4.2         1\n    site-packages/telemetry_sdk/client.py:23 ping\n------------------------------------------------------------------------------",
+  "test_count": 88,
+  "verify_rich": [
+    "coverage is incomplete: event stream is shorter than the declared event count"
+  ],
+  "verify_valid": []
+}
