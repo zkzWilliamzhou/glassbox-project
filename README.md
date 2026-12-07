@@ -70,8 +70,6 @@ Recording side effects is prior art. Enforcing a policy over them is prior art. 
 
 The narrow gap Glassbox fills is the provenance graph: `capability -> distribution@version -> file:line:function -> count`, produced at runtime from CPython audit events plus frame inspection plus installed-distribution metadata, with redaction and a CI gate, without root or kernel instrumentation. Two independent prior-art audits found no direct evidence of a generally available tool that documents this exact output. They also found the pieces are all old. See [docs/NOVELTY.md](docs/NOVELTY.md) and the audits in `docs/research/`.
 
-"105k GitHub stars" is a target, not a property of the code. The plan in [docs/PLAN.md](docs/PLAN.md) explains what would have to be true for that to happen. Nothing in this repo claims it will.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
